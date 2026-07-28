@@ -6,9 +6,199 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum Role {
+  ADMIN
+  OWNER
+  TENANT
+}
+
+enum UnitStatus {
+  AVAILABLE
+  OCCUPIED
+  UNDER_MAINTENANCE
+}
+
+enum LeaseStatus {
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  GCASH
+  CHECK
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ConcernCategory {
+  MAINTENANCE
+  BILLING
+  NOISE
+  SAFETY
+  OTHER
+}
+
+enum ConcernPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ConcernStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  role         Role      @default(TENANT)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  // Relations
+  ownedProperties  Property[]       @relation("PropertyOwner")
+  tenantLeases     LeaseAgreement[] @relation("TenantLeases")
+  filedConcerns    Concern[]        @relation("FiledConcerns")
+  assignedConcerns Concern[]        @relation("AssignedConcerns")
+  recordedPayments Payment[]        @relation("RecordedPayments")
+  auditLogs        AuditLog[]       @relation("UserAuditLogs")
+
+  @@map("users")
+}
+
+model Property {
+  id          String   @id @default(uuid())
+  name        String
+  address     String
+  city        String
+  description String?
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  owner User   @relation("PropertyOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  units Unit[]
+
+  @@map("properties")
+}
+
+model Unit {
+  id          String     @id @default(uuid())
+  unitNumber  String
+  floorNumber Int
+  monthlyRate Decimal    @db.Decimal(10, 2)
+  status      UnitStatus @default(AVAILABLE)
+  propertyId  String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  property        Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  leaseAgreements LeaseAgreement[]
+  concerns        Concern[]
+
+  @@unique([propertyId, unitNumber])
+  @@map("units")
+}
+
+model LeaseAgreement {
+  id              String      @id @default(uuid())
+  startDate       DateTime
+  endDate         DateTime
+  monthlyRent     Decimal     @db.Decimal(10, 2)
+  securityDeposit Decimal     @db.Decimal(10, 2)
+  status          LeaseStatus @default(ACTIVE)
+  unitId          String
+  tenantId        String
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  // Relations
+  unit     Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenant   User      @relation("TenantLeases", fields: [tenantId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@map("lease_agreements")
+}
+
+model Payment {
+  id                  String        @id @default(uuid())
+  amount              Decimal       @db.Decimal(10, 2)
+  paymentDate         DateTime
+  coveragePeriodStart DateTime
+  coveragePeriodEnd   DateTime
+  method              PaymentMethod
+  referenceNumber     String?
+  status              PaymentStatus @default(PENDING)
+  leaseAgreementId    String
+  recordedById        String
+  createdAt           DateTime      @default(now())
+
+  // Relations
+  leaseAgreement LeaseAgreement @relation(fields: [leaseAgreementId], references: [id], onDelete: Cascade)
+  recordedBy     User           @relation("RecordedPayments", fields: [recordedById], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model Concern {
+  id           String          @id @default(uuid())
+  subject      String
+  description  String
+  category     ConcernCategory @default(MAINTENANCE)
+  priority     ConcernPriority @default(MEDIUM)
+  status       ConcernStatus   @default(OPEN)
+  unitId       String
+  filedById    String
+  assignedToId String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  resolvedAt   DateTime?
+
+  // Relations
+  unit       Unit  @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  filedBy    User  @relation("FiledConcerns", fields: [filedById], references: [id], onDelete: Cascade)
+  assignedTo User? @relation("AssignedConcerns", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@map("concerns")
+}
+
+model AuditLog {
+  id            String      @id @default(uuid())
+  entity        String
+  entityId      String
+  action        AuditAction
+  changes       Json?
+  performedById String
+  createdAt     DateTime    @default(now())
+
+  // Relations
+  performedBy User @relation("UserAuditLogs", fields: [performedById], references: [id], onDelete: Cascade)
+
+  @@map("audit_logs")
 }
