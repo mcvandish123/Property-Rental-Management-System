@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rental Hub — Property & Operations Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .brand-icon {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .user-panel {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .role-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .role-ADMIN { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .role-OWNER { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .role-TENANT { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    /* Quick Seed Toolbar */
+    .demo-bar {
+      background: #1e293b;
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .demo-buttons { display: flex; gap: 0.5rem; }
+
+    /* Buttons */
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-secondary:hover { background: #475569; }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #dc2626; }
+
+    /* Layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Tabs Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.75rem 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Cards Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .stat-title { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #fff; }
+
+    /* Table Design */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      background: #0f172a;
+      padding: 0.875rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Status Pills */
+    .status-pill {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .status-AVAILABLE, .status-ACTIVE, .status-VERIFIED, .status-RESOLVED { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-OCCUPIED, .status-PENDING, .status-IN_PROGRESS { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .status-UNDER_MAINTENANCE, .status-TERMINATED, .status-REJECTED, .status-CLOSED { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .status-OPEN { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .modal-title { font-size: 1.25rem; font-weight: 700; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label { font-size: 0.85rem; color: var(--text-muted); }
+    .form-control {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: white;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transform: translateY(150%);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 2000;
+    }
+    #toast.show { transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🏢</div>
+      <span>Rental Hub</span>
+    </div>
+    <div class="user-panel" id="user-panel">
+      <span id="user-name" style="font-weight: 600;">Not Logged In</span>
+      <span id="user-role" class="role-badge" style="display: none;"></span>
+      <button class="btn btn-secondary btn-sm" id="auth-btn" onclick="openAuthModal()">Login / Register</button>
+    </div>
+  </header>
+
+  <!-- Quick Demo Switcher -->
+  <div class="demo-bar">
+    <span>⚡ Quick Demo Switcher (Instant Test Accounts):</span>
+    <div class="demo-buttons">
+      <button class="btn btn-secondary btn-sm" onclick="quickLogin('ADMIN')">🔑 Demo Admin</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickLogin('OWNER')">🏡 Demo Owner</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickLogin('TENANT')">👤 Demo Tenant</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Tabs -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="tab-btn" onclick="switchTab('properties')">🏢 Properties & Units</button>
+      <button class="tab-btn" onclick="switchTab('leases')">📜 Lease Agreements</button>
+      <button class="tab-btn" onclick="switchTab('payments')">💳 Payments Ledger</button>
+      <button class="tab-btn" onclick="switchTab('concerns')">🔧 Maintenance Concerns</button>
+      <button class="tab-btn" id="audit-tab" onclick="switchTab('audit')" style="display: none;">📋 Audit Trail</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-title">Loading stats...</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PROPERTIES -->
+    <div id="tab-properties" class="tab-content" style="display: none;">
+      <div class="section-header">
+        <h2>Properties Portfolio</h2>
+        <button class="btn" id="add-property-btn" onclick="openModal('modal-property')">+ Add Property</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Property Name</th>
+              <th>Address</th>
+              <th>City</th>
+              <th>Units Count</th>
+              <th>Owner ID</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="properties-list">
+            <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Log in to view properties</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: LEASES -->
+    <div id="tab-leases" class="tab-content" style="display: none;">
+      <div class="section-header">
+        <h2>Lease Agreements</h2>
+        <button class="btn" id="add-lease-btn" onclick="openModal('modal-lease')">+ New Lease Agreement</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Lease ID</th>
+              <th>Unit</th>
+              <th>Tenant</th>
+              <th>Rent / Month</th>
+              <th>Deposit</th>
+              <th>Period</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="leases-list">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Log in to view lease agreements</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYMENTS -->
+    <div id="tab-payments" class="tab-content" style="display: none;">
+      <div class="section-header">
+        <h2>Payments Ledger</h2>
+        <button class="btn" onclick="openModal('modal-payment')">+ Record Payment</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Ref #</th>
+              <th>Lease ID</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="payments-list">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Log in to view payments</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: CONCERNS -->
+    <div id="tab-concerns" class="tab-content" style="display: none;">
+      <div class="section-header">
+        <h2>Maintenance & Service Concerns</h2>
+        <button class="btn" onclick="openModal('modal-concern')">+ File Concern</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Description</th>
+              <th>Filed By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="concerns-list">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Log in to view concerns</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 6: AUDIT LOGS -->
+    <div id="tab-audit" class="tab-content" style="display: none;">
+      <div class="section-header">
+        <h2>System Audit Trail (Admin Only)</h2>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Entity</th>
+              <th>Action</th>
+              <th>Entity ID</th>
+              <th>Performed By</th>
+            </tr>
+          </thead>
+          <tbody id="audit-list">
+            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Admin access required</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal">
+      <div class="modal-title" id="auth-modal-title">Sign In</div>
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="auth-email" class="form-control" required value="owner@demo.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="auth-password" class="form-control" required value="Password123!" />
+        </div>
+        <div class="form-group" id="reg-fields" style="display: none;">
+          <label>First Name</label>
+          <input type="text" id="auth-firstname" class="form-control" value="Demo" />
+          <label style="margin-top: 0.5rem;">Last Name</label>
+          <input type="text" id="auth-lastname" class="form-control" value="User" />
+          <label style="margin-top: 0.5rem;">Role</label>
+          <select id="auth-role" class="form-control">
+            <option value="OWNER">OWNER</option>
+            <option value="TENANT">TENANT</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn" style="flex: 1;" id="auth-submit-btn">Login</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-auth')">Cancel</button>
+        </div>
+      </form>
+      <div style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">
+        <span id="auth-toggle-text">Need an account?</span>
+        <a href="#" onclick="toggleAuthMode()" style="color: var(--primary); font-weight: 600;" id="auth-toggle-link">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE PROPERTY MODAL -->
+  <div class="modal-overlay" id="modal-property">
+    <div class="modal">
+      <div class="modal-title">Add Property</div>
+      <form onsubmit="handleCreateProperty(event)">
+        <div class="form-group"><label>Property Name</label><input type="text" id="prop-name" class="form-control" required placeholder="e.g. Grand Towers" /></div>
+        <div class="form-group"><label>Address</label><input type="text" id="prop-address" class="form-control" required placeholder="e.g. 123 Main St" /></div>
+        <div class="form-group"><label>City</label><input type="text" id="prop-city" class="form-control" required placeholder="e.g. Metro Manila" /></div>
+        <div class="form-group"><label>Description</label><input type="text" id="prop-desc" class="form-control" placeholder="Optional details" /></div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn" style="flex: 1;">Create Property</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-property')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREATE UNIT MODAL -->
+  <div class="modal-overlay" id="modal-unit">
+    <div class="modal">
+      <div class="modal-title">Add Unit to Property</div>
+      <form onsubmit="handleCreateUnit(event)">
+        <input type="hidden" id="unit-prop-id" />
+        <div class="form-group"><label>Unit Number</label><input type="text" id="unit-num" class="form-control" required placeholder="e.g. 402B" /></div>
+        <div class="form-group"><label>Floor Number</label><input type="number" id="unit-floor" class="form-control" required value="4" /></div>
+        <div class="form-group"><label>Monthly Rate (₱)</label><input type="number" id="unit-rate" class="form-control" required value="18000" /></div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn" style="flex: 1;">Save Unit</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-unit')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREATE LEASE MODAL -->
+  <div class="modal-overlay" id="modal-lease">
+    <div class="modal">
+      <div class="modal-title">New Lease Agreement</div>
+      <form onsubmit="handleCreateLease(event)">
+        <div class="form-group"><label>Unit ID</label><input type="text" id="lease-unit-id" class="form-control" required placeholder="Target Unit UUID" /></div>
+        <div class="form-group"><label>Tenant ID</label><input type="text" id="lease-tenant-id" class="form-control" required placeholder="Tenant User UUID" /></div>
+        <div class="form-group"><label>Start Date</label><input type="date" id="lease-start" class="form-control" required value="2026-08-01" /></div>
+        <div class="form-group"><label>End Date</label><input type="date" id="lease-end" class="form-control" required value="2027-07-31" /></div>
+        <div class="form-group"><label>Monthly Rent (₱)</label><input type="number" id="lease-rent" class="form-control" required value="18000" /></div>
+        <div class="form-group"><label>Security Deposit (₱)</label><input type="number" id="lease-deposit" class="form-control" required value="36000" /></div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn" style="flex: 1;">Create Lease</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-lease')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECORD PAYMENT MODAL -->
+  <div class="modal-overlay" id="modal-payment">
+    <div class="modal">
+      <div class="modal-title">Record Payment</div>
+      <form onsubmit="handleCreatePayment(event)">
+        <div class="form-group"><label>Lease Agreement ID</label><input type="text" id="pay-lease-id" class="form-control" required placeholder="Lease UUID" /></div>
+        <div class="form-group"><label>Amount (₱)</label><input type="number" id="pay-amount" class="form-control" required value="18000" /></div>
+        <div class="form-group"><label>Payment Date</label><input type="date" id="pay-date" class="form-control" required value="2026-08-01" /></div>
+        <div class="form-group"><label>Coverage Start</label><input type="date" id="pay-cov-start" class="form-control" required value="2026-08-01" /></div>
+        <div class="form-group"><label>Coverage End</label><input type="date" id="pay-cov-end" class="form-control" required value="2026-08-31" /></div>
+        <div class="form-group"><label>Payment Method</label>
+          <select id="pay-method" class="form-control">
+            <option value="BANK_TRANSFER">BANK_TRANSFER</option>
+            <option value="GCASH">GCASH</option>
+            <option value="CASH">CASH</option>
+            <option value="CHECK">CHECK</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Reference Number</label><input type="text" id="pay-ref" class="form-control" placeholder="e.g. TXN987654" /></div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn" style="flex: 1;">Record Payment</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-payment')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FILE CONCERN MODAL -->
+  <div class="modal-overlay" id="modal-concern">
+    <div class="modal">
+      <div class="modal-title">File Maintenance Concern</div>
+      <form onsubmit="handleCreateConcern(event)">
+        <div class="form-group"><label>Unit ID</label><input type="text" id="con-unit-id" class="form-control" required placeholder="Leased Unit UUID" /></div>
+        <div class="form-group"><label>Subject</label><input type="text" id="con-subject" class="form-control" required placeholder="e.g. Air Conditioner Not Cooling" /></div>
+        <div class="form-group"><label>Category</label>
+          <select id="con-category" class="form-control">
+            <option value="MAINTENANCE">MAINTENANCE</option>
+            <option value="BILLING">BILLING</option>
+            <option value="NOISE">NOISE</option>
+            <option value="SAFETY">SAFETY</option>
+            <option value="OTHER">OTHER</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Priority</label>
+          <select id="con-priority" class="form-control">
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+            <option value="URGENT">URGENT</option>
+            <option value="LOW">LOW</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Description</label><textarea id="con-desc" class="form-control" rows="3" required placeholder="Describe the issue..."></textarea></div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+          <button type="submit" class="btn" style="flex: 1;">Submit Concern</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-concern')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"><span id="toast-msg">Notification</span></div>
+
+  <script>
+    let currentUser = null;
+    let isRegisterMode = false;
+
+    // Toast Notice
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').innerText = msg;
+      toast.style.borderColor = isError ? 'var(--danger)' : 'var(--success)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // Modal Control
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAuthModal() {
+      if (currentUser) {
+        // Logout
+        localStorage.removeItem('jwt');
+        currentUser = null;
+        updateUserUI();
+        showToast('Logged out successfully');
+        refreshActiveTab();
+      } else {
+        openModal('modal-auth');
+      }
+    }
+
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('auth-modal-title').innerText = isRegisterMode ? 'Create Account' : 'Sign In';
+      document.getElementById('reg-fields').style.display = isRegisterMode ? 'block' : 'none';
+      document.getElementById('auth-submit-btn').innerText = isRegisterMode ? 'Register' : 'Login';
+      document.getElementById('auth-toggle-text').innerText = isRegisterMode ? 'Already have an account?' : 'Need an account?';
+      document.getElementById('auth-toggle-link').innerText = isRegisterMode ? 'Login' : 'Register';
+    }
+
+    // API Request Wrapper
+    async function apiRequest(endpoint, method = 'GET', data = null) {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = localStorage.getItem('jwt');
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const opts = { method, headers };
+      if (data) opts.body = JSON.stringify(data);
+
+      const res = await fetch(endpoint, opts);
+      const json = await res.json();
+
+      if (!res.ok) {
+        const errMsg = json.message || 'API Request failed';
+        showToast(Array.isArray(errMsg) ? errMsg.join(', ') : errMsg, true);
+        throw new Error(errMsg);
+      }
+      return json;
+    }
+
+    // Auth Submission
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+
+      try {
+        if (isRegisterMode) {
+          const firstName = document.getElementById('auth-firstname').value;
+          const lastName = document.getElementById('auth-lastname').value;
+          const role = document.getElementById('auth-role').value;
+          await apiRequest('/auth/register', 'POST', { email, password, firstName, lastName, role });
+          showToast('Account created! Logging in...');
+        }
+
+        const res = await apiRequest('/auth/login', 'POST', { email, password });
+        localStorage.setItem('jwt', res.accessToken);
+        currentUser = res.user;
+        updateUserUI();
+        closeModal('modal-auth');
+        showToast(`Welcome back, ${currentUser.firstName}!`);
+        refreshActiveTab();
+      } catch (err) {}
+    }
+
+    // Quick Demo Login
+    async function quickLogin(role) {
+      const email = `${role.toLowerCase()}@demo.com`;
+      const password = 'Password123!';
+
+      try {
+        // Attempt login
+        let res;
+        try {
+          res = await apiRequest('/auth/login', 'POST', { email, password });
+        } catch {
+          // If user doesn't exist, auto register demo user
+          await apiRequest('/auth/register', 'POST', {
+            email,
+            password,
+            firstName: `Demo ${role}`,
+            lastName: 'User',
+            role
+          });
+          res = await apiRequest('/auth/login', 'POST', { email, password });
+        }
+
+        localStorage.setItem('jwt', res.accessToken);
+        currentUser = res.user;
+        updateUserUI();
+        showToast(`Switched to Demo ${role}`);
+        refreshActiveTab();
+      } catch (err) {}
+    }
+
+    // Update UI for Auth State
+    function updateUserUI() {
+      const nameEl = document.getElementById('user-name');
+      const roleEl = document.getElementById('user-role');
+      const authBtn = document.getElementById('auth-btn');
+      const auditTab = document.getElementById('audit-tab');
+
+      if (currentUser) {
+        nameEl.innerText = `${currentUser.firstName} ${currentUser.lastName}`;
+        roleEl.innerText = currentUser.role;
+        roleEl.className = `role-badge role-${currentUser.role}`;
+        roleEl.style.display = 'inline-block';
+        authBtn.innerText = 'Logout';
+        auditTab.style.display = currentUser.role === 'ADMIN' ? 'inline-block' : 'none';
+      } else {
+        nameEl.innerText = 'Not Logged In';
+        roleEl.style.display = 'none';
+        authBtn.innerText = 'Login / Register';
+        auditTab.style.display = 'none';
+      }
+    }
+
+    // Check existing session
+    async function checkSession() {
+      const token = localStorage.getItem('jwt');
+      if (token) {
+        try {
+          currentUser = await apiRequest('/users/me');
+          updateUserUI();
+        } catch {
+          localStorage.removeItem('jwt');
+          currentUser = null;
+          updateUserUI();
+        }
+      }
+      refreshActiveTab();
+    }
+
+    // Tab Switching
+    let activeTab = 'dashboard';
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+
+      event.target.classList.add('active');
+      document.getElementById(`tab-${tabId}`).style.display = 'block';
+
+      refreshActiveTab();
+    }
+
+    function refreshActiveTab() {
+      if (activeTab === 'dashboard') loadDashboard();
+      if (activeTab === 'properties') loadProperties();
+      if (activeTab === 'leases') loadLeases();
+      if (activeTab === 'payments') loadPayments();
+      if (activeTab === 'concerns') loadConcerns();
+      if (activeTab === 'audit') loadAuditLogs();
+    }
+
+    // LOAD DATA FUNCTIONS
+    async function loadDashboard() {
+      const grid = document.getElementById('stats-grid');
+      if (!currentUser) {
+        grid.innerHTML = '<div class="stat-card"><div class="stat-title">Please log in or use Demo Switcher to view dashboard metrics</div></div>';
+        return;
+      }
+      try {
+        const data = await apiRequest('/dashboard/summary');
+        let html = '';
+
+        if (data.role === 'ADMIN' || data.role === 'OWNER') {
+          html = `
+            <div class="stat-card"><div class="stat-title">Total Properties</div><div class="stat-value">${data.totalProperties}</div></div>
+            <div class="stat-card"><div class="stat-title">Total Units</div><div class="stat-value">${data.totalUnits}</div></div>
+            <div class="stat-card"><div class="stat-title">Occupied Units</div><div class="stat-value" style="color: var(--success);">${data.occupiedUnits}</div></div>
+            <div class="stat-card"><div class="stat-title">Active Leases</div><div class="stat-value">${data.activeLeases}</div></div>
+            <div class="stat-card"><div class="stat-title">Pending Payments</div><div class="stat-value" style="color: var(--warning);">${data.pendingPayments}</div></div>
+            <div class="stat-card"><div class="stat-title">Open Concerns</div><div class="stat-value" style="color: var(--danger);">${data.openConcerns}</div></div>
+          `;
+        } else {
+          html = `
+            <div class="stat-card"><div class="stat-title">Active Leases</div><div class="stat-value">${data.activeLeasesCount}</div></div>
+            <div class="stat-card"><div class="stat-title">Pending Payments</div><div class="stat-value" style="color: var(--warning);">${data.pendingPaymentsCount}</div></div>
+            <div class="stat-card"><div class="stat-title">Open Concerns</div><div class="stat-value" style="color: var(--danger);">${data.openConcernsCount}</div></div>
+          `;
+        }
+        grid.innerHTML = html;
+      } catch {}
+    }
+
+    async function loadProperties() {
+      const list = document.getElementById('properties-list');
+      if (!currentUser) return;
+      try {
+        const props = await apiRequest('/properties');
+        if (props.length === 0) {
+          list.innerHTML = '<tr><td colspan="6" style="text-align: center;">No properties found</td></tr>';
+          return;
+        }
+        list.innerHTML = props.map(p => `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.address}</td>
+            <td>${p.city}</td>
+            <td>${p._count ? p._count.units : (p.units ? p.units.length : 0)}</td>
+            <td><code style="font-size: 0.75rem;">${p.ownerId}</code></td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="openAddUnitModal('${p.id}')">+ Unit</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch {}
+    }
+
+    async function loadLeases() {
+      const list = document.getElementById('leases-list');
+      if (!currentUser) return;
+      try {
+        const leases = await apiRequest('/lease-agreements');
+        if (leases.length === 0) {
+          list.innerHTML = '<tr><td colspan="7" style="text-align: center;">No lease agreements found</td></tr>';
+          return;
+        }
+        list.innerHTML = leases.map(l => `
+          <tr>
+            <td><code style="font-size: 0.75rem;">${l.id.substring(0,8)}...</code></td>
+            <td>Unit ${l.unit ? l.unit.unitNumber : ''} (${l.unit && l.unit.property ? l.unit.property.name : ''})</td>
+            <td>${l.tenant ? l.tenant.firstName + ' ' + l.tenant.lastName : l.tenantId.substring(0,8)}</td>
+            <td>₱${Number(l.monthlyRent).toLocaleString()}</td>
+            <td>₱${Number(l.securityDeposit).toLocaleString()}</td>
+            <td>${l.startDate.substring(0,10)} to ${l.endDate.substring(0,10)}</td>
+            <td><span class="status-pill status-${l.status}">${l.status}</span></td>
+          </tr>
+        `).join('');
+      } catch {}
+    }
+
+    async function loadPayments() {
+      const list = document.getElementById('payments-list');
+      if (!currentUser) return;
+      try {
+        const payments = await apiRequest('/payments');
+        if (payments.length === 0) {
+          list.innerHTML = '<tr><td colspan="7" style="text-align: center;">No payments recorded</td></tr>';
+          return;
+        }
+        list.innerHTML = payments.map(p => `
+          <tr>
+            <td>${p.paymentDate ? p.paymentDate.substring(0,10) : ''}</td>
+            <td><strong>₱${Number(p.amount).toLocaleString()}</strong></td>
+            <td>${p.method}</td>
+            <td>${p.referenceNumber || '—'}</td>
+            <td><code style="font-size: 0.75rem;">${p.leaseAgreementId.substring(0,8)}...</code></td>
+            <td><span class="status-pill status-${p.status}">${p.status}</span></td>
+            <td>
+              ${(currentUser.role === 'ADMIN' || currentUser.role === 'OWNER') && p.status === 'PENDING' ? `
+                <button class="btn btn-success btn-sm" onclick="verifyPayment('${p.id}', 'VERIFIED')">Verify</button>
+                <button class="btn btn-danger btn-sm" onclick="verifyPayment('${p.id}', 'REJECTED')">Reject</button>
+              ` : '—'}
+            </td>
+          </tr>
+        `).join('');
+      } catch {}
+    }
+
+    async function verifyPayment(id, status) {
+      try {
+        await apiRequest(`/payments/${id}`, 'PATCH', { status });
+        showToast(`Payment mark as ${status}`);
+        loadPayments();
+      } catch {}
+    }
+
+    async function loadConcerns() {
+      const list = document.getElementById('concerns-list');
+      if (!currentUser) return;
+      try {
+        const concerns = await apiRequest('/concerns');
+        if (concerns.length === 0) {
+          list.innerHTML = '<tr><td colspan="7" style="text-align: center;">No concerns filed</td></tr>';
+          return;
+        }
+        list.innerHTML = concerns.map(c => `
+          <tr>
+            <td><strong>${c.subject}</strong></td>
+            <td>${c.category}</td>
+            <td><span style="font-weight: 700;">${c.priority}</span></td>
+            <td><span class="status-pill status-${c.status}">${c.status}</span></td>
+            <td>${c.description}</td>
+            <td>${c.filedBy ? c.filedBy.firstName : ''}</td>
+            <td>
+              ${(currentUser.role === 'ADMIN' || currentUser.role === 'OWNER') && c.status !== 'RESOLVED' ? `
+                <button class="btn btn-success btn-sm" onclick="resolveConcern('${c.id}')">Resolve</button>
+              ` : '—'}
+            </td>
+          </tr>
+        `).join('');
+      } catch {}
+    }
+
+    async function resolveConcern(id) {
+      try {
+        await apiRequest(`/concerns/${id}`, 'PATCH', { status: 'RESOLVED' });
+        showToast('Concern marked as RESOLVED');
+        loadConcerns();
+      } catch {}
+    }
+
+    async function loadAuditLogs() {
+      const list = document.getElementById('audit-list');
+      if (!currentUser || currentUser.role !== 'ADMIN') return;
+      try {
+        const logs = await apiRequest('/audit-logs');
+        if (logs.length === 0) {
+          list.innerHTML = '<tr><td colspan="5" style="text-align: center;">No audit logs found</td></tr>';
+          return;
+        }
+        list.innerHTML = logs.map(l => `
+          <tr>
+            <td>${new Date(l.createdAt).toLocaleString()}</td>
+            <td><strong>${l.entity}</strong></td>
+            <td><span class="status-pill status-${l.action === 'CREATE' ? 'ACTIVE' : (l.action === 'DELETE' ? 'TERMINATED' : 'OCCUPIED')}">${l.action}</span></td>
+            <td><code style="font-size: 0.75rem;">${l.entityId}</code></td>
+            <td>${l.performedBy ? l.performedBy.firstName + ' (' + l.performedBy.role + ')' : ''}</td>
+          </tr>
+        `).join('');
+      } catch {}
+    }
+
+    // FORM HANDLERS
+    async function handleCreateProperty(e) {
+      e.preventDefault();
+      try {
+        await apiRequest('/properties', 'POST', {
+          name: document.getElementById('prop-name').value,
+          address: document.getElementById('prop-address').value,
+          city: document.getElementById('prop-city').value,
+          description: document.getElementById('prop-desc').value,
+        });
+        showToast('Property created successfully!');
+        closeModal('modal-property');
+        loadProperties();
+      } catch {}
+    }
+
+    function openAddUnitModal(propId) {
+      document.getElementById('unit-prop-id').value = propId;
+      openModal('modal-unit');
+    }
+
+    async function handleCreateUnit(e) {
+      e.preventDefault();
+      const propId = document.getElementById('unit-prop-id').value;
+      try {
+        await apiRequest(`/properties/${propId}/units`, 'POST', {
+          unitNumber: document.getElementById('unit-num').value,
+          floorNumber: parseInt(document.getElementById('unit-floor').value),
+          monthlyRate: parseFloat(document.getElementById('unit-rate').value),
+        });
+        showToast('Unit added to property!');
+        closeModal('modal-unit');
+        loadProperties();
+      } catch {}
+    }
+
+    async function handleCreateLease(e) {
+      e.preventDefault();
+      try {
+        await apiRequest('/lease-agreements', 'POST', {
+          unitId: document.getElementById('lease-unit-id').value,
+          tenantId: document.getElementById('lease-tenant-id').value,
+          startDate: document.getElementById('lease-start').value,
+          endDate: document.getElementById('lease-end').value,
+          monthlyRent: parseFloat(document.getElementById('lease-rent').value),
+          securityDeposit: parseFloat(document.getElementById('lease-deposit').value),
+        });
+        showToast('Lease Agreement created!');
+        closeModal('modal-lease');
+        loadLeases();
+      } catch {}
+    }
+
+    async function handleCreatePayment(e) {
+      e.preventDefault();
+      try {
+        await apiRequest('/payments', 'POST', {
+          leaseAgreementId: document.getElementById('pay-lease-id').value,
+          amount: parseFloat(document.getElementById('pay-amount').value),
+          paymentDate: document.getElementById('pay-date').value,
+          coveragePeriodStart: document.getElementById('pay-cov-start').value,
+          coveragePeriodEnd: document.getElementById('pay-cov-end').value,
+          method: document.getElementById('pay-method').value,
+          referenceNumber: document.getElementById('pay-ref').value,
+        });
+        showToast('Payment recorded!');
+        closeModal('modal-payment');
+        loadPayments();
+      } catch {}
+    }
+
+    async function handleCreateConcern(e) {
+      e.preventDefault();
+      try {
+        await apiRequest('/concerns', 'POST', {
+          unitId: document.getElementById('con-unit-id').value,
+          subject: document.getElementById('con-subject').value,
+          category: document.getElementById('con-category').value,
+          priority: document.getElementById('con-priority').value,
+          description: document.getElementById('con-desc').value,
+        });
+        showToast('Maintenance concern submitted!');
+        closeModal('modal-concern');
+        loadConcerns();
+      } catch {}
+    }
+
+    // Initialize on load
+    checkSession();
+  </script>
+</body>
+</html>
