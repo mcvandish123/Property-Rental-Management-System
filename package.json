@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "test": "npm --prefix my-nest-api test",
+    "test:e2e": "npm --prefix my-nest-api run test:e2e"
+  },
+  "dependencies": {
+    "@nestjs/mapped-types": "*",
+    "@prisma/client": "^7.9.1",
+    "nestjs-zod": "^5.5.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "prisma": "^7.9.1"
+  }
+}
