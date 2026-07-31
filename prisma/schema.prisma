@@ -4,6 +4,7 @@ datasource db {
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../my-nest-api/node_modules/@prisma/client"
 }
 
 enum Role {
